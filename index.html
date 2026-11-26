@@ -137,7 +137,7 @@ textarea.ocr{width:100%;min-height:90px;border:1px solid var(--line);background:
 </style>
 </head>
 <body>
-<header><h1><span>Kalima</span></h1><p>Type any word, sentence or expression — the language is detected automatically. <span style="opacity:.6">v2.4</span></p></header>
+<header><h1><span>Kalima</span></h1><p>Type any word, sentence or expression — the language is detected automatically. <span style="opacity:.6">v2.6</span></p></header>
 
 <main>
 <section id="v-search" class="view on">
@@ -180,8 +180,11 @@ textarea.ocr{width:100%;min-height:90px;border:1px solid var(--line);background:
   <select id="fu"><option value="">All usages</option></select>
  </div>
  <div class="tools">
-  <button class="sm" id="exp">Copy backup (JSON)</button>
-  <button class="sm" id="imp">Import backup</button>
+  <button class="go sm2" id="exp">⬇ Save backup (Drive / file)</button>
+  <button class="sm" id="imp">⬆ Restore / merge backup</button>
+ </div>
+ <p class="msg" id="bkinfo" style="margin:-4px 0 12px"></p>
+ <div class="tools" style="display:none">
   <input type="file" id="impf" accept=".json,application/json" hidden>
  </div>
  <div id="favs"></div>
@@ -221,7 +224,7 @@ const all=st=>tx(st,'readonly',s=>s.getAll());
 const put=(st,v)=>tx(st,'readwrite',s=>s.put(v));
 const del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
 const clr=st=>tx(st,'readwrite',s=>s.clear());
-const keyOf=t=>t.trim().toLowerCase();
+const keyOf=t=>String(t).trim().toLowerCase().replace(/\s+/g,' ');
 
 /* ---------- langue ---------- */
 function guessLang(t){
@@ -369,7 +372,7 @@ async function render(){
 function speak(t,l){try{const u=new SpeechSynthesisUtterance(t);u.lang={en:'en-US',fr:'fr-FR',ar:'ar-SA'}[l]||'en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Audio not supported in this browser')}}
 function histRecord(r){return{key:keyOf(r.q),q:r.q,src:r.src,mean:mainMeaning(r),ex:r.examples[0]?strip(r.examples[0]):'',usage:r.usage,ar:r.tr.ar||'',t:Date.now()}}
 async function saveFav(r){const old=(await all('fav')).find(f=>f.key===keyOf(r.q));
- await put('fav',Object.assign({box:1,due:Date.now()},old||{},favRecord(r),old?{t:old.t}:{}))}
+ await put('fav',Object.assign({box:1,due:Date.now()},old||{},favRecord(r),old?{t:old.t}:{},{u:Date.now()}))}
 function favRecord(r){return{key:keyOf(r.q),q:r.q,src:r.src,tr:r.tr,ary:r.ary||'',
  meaning:mainMeaning(r),def:r.defs[0]?.def||'',example:r.examples[0]?strip(r.examples[0]):'',usage:r.usage,t:Date.now()}}
 let st;function autosave(){clearTimeout(st);st=setTimeout(async()=>{const r=current;if((await all('fav')).find(f=>f.key===keyOf(r.q)))await saveFav(r)},500)}
@@ -380,6 +383,7 @@ async function toggleFav(){const r=current;const k=keyOf(r.q);
 
 /* ---------- favoris ---------- */
 async function renderFav(){
+ backupInfo();
  const f=$('#ff').value.trim().toLowerCase(),u=$('#fu').value;
  let L=(await all('fav')).sort((a,b)=>b.t-a.t);
  if(f)L=L.filter(x=>(x.q+' '+x.meaning+' '+x.ary+' '+x.def).toLowerCase().includes(f));
@@ -397,10 +401,32 @@ async function renderFav(){
 }
 $('#fu').innerHTML+=USAGES.map(u=>`<option>${esc(u)}</option>`).join('');
 $('#ff').oninput=renderFav;$('#fu').onchange=renderFav;
-$('#exp').onclick=async()=>{const d=JSON.stringify(await all('fav'));try{await navigator.clipboard.writeText(d);toast('Backup copied — paste it in Notes or Drive')}catch(e){toast('Copy failed')}};
+async function backupInfo(){const F=await all('fav'),last=+(localStorage.getItem('k_bk')||0),el=$('#bkinfo');
+ const changed=F.some(f=>(f.u||f.t||0)>last);const days=last?Math.floor((Date.now()-last)/864e5):null;
+ el.innerHTML=!F.length?'':(last?`Last backup: ${days===0?'today':days+' day(s) ago'}`:'No backup yet')+(changed?' · <b style="color:var(--acc)">new favorites not backed up</b>':' · up to date');
+ const warn=F.length&&changed&&(days===null||days>=7);const b=$('nav [data-v=fav]');b.style.color=warn?'var(--acc)':''}
+$('#exp').onclick=async()=>{
+ const data={app:'kalima',v:1,date:new Date().toISOString(),fav:await all('fav'),hist:await all('hist')};
+ const name='kalima-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ const file=new File([JSON.stringify(data,null,1)],name,{type:'application/json'});
+ let ok=false;
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});ok=true}}catch(e){if(e.name==='AbortError')return}
+ if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ localStorage.setItem('k_bk',Date.now());toast(ok?'Pick Google Drive in the share menu':'Backup downloaded — upload it to Drive');backupInfo()};
 $('#imp').onclick=()=>$('#impf').click();
-$('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const L=JSON.parse(await f.text());for(const x of L)if(x.key&&x.q)await put('fav',x);toast(L.length+' favorites imported');renderFav()}catch(_){toast('Invalid file')}};
-
+$('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());const F=Array.isArray(d)?d:(d.fav||[]),H=Array.isArray(d)?[]:(d.hist||[]);
+  const cur=new Map((await all('fav')).map(x=>[x.key,x])),curH=new Map((await all('hist')).map(x=>[x.key,x]));
+  let add=0,upd=0,same=0,hAdd=0;
+  for(const raw of F){if(!raw||!raw.q)continue;const x={...raw,key:keyOf(raw.key||raw.q)};const o=cur.get(x.key);
+   if(!o){await put('fav',x);cur.set(x.key,x);add++;continue}
+   const newer=(x.u||x.t||0)>(o.u||o.t||0),base=newer?{...o,...x}:{...x,...o};
+   for(const k of ['ary','mine','example','def'])if(!base[k])base[k]=o[k]||x[k]||'';
+   base.box=newer?(x.box||o.box||1):(o.box||x.box||1);base.seen=Math.max(o.seen||0,x.seen||0);base.t=Math.min(o.t||Date.now(),x.t||Date.now());
+   const sj=v=>{const c={};for(const k of Object.keys(v).sort())if(v[k]||v[k]===false)c[k]=typeof v[k]==='object'?JSON.stringify(v[k]):v[k];return JSON.stringify(c)};if(sj(base)!==sj(o)){await put('fav',base);upd++}else same++}
+  for(const raw of H){if(!raw||!raw.q)continue;const x={...raw,key:keyOf(raw.key||raw.q)};const o=curH.get(x.key);
+   if(!o||(x.t||0)>(o.t||0)){await put('hist',x);if(!o)hAdd++}}
+  toast(`${add} added · ${upd} updated · ${same} already there`+(hAdd?` · ${hAdd} history`:''));renderFav();updBadge()}catch(_){toast('Invalid backup file')}};
 /* ---------- historique ---------- */
 async function renderHist(){
  const f=$('#hf').value.trim().toLowerCase();
@@ -493,7 +519,7 @@ async function renderRev(rebuild){
  $('#mys').oninput=e=>{c.mine=e.target.value};
  fl.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{const g=+b.dataset.g,box=c.box||1;let nb=box,due;
   if(g===0){nb=1;due=Date.now()+6e5}else if(g===1){nb=Math.max(1,box-1);due=Date.now()+INT[nb]*DAY}else{nb=Math.min(6,box+(g===2?1:2));due=Date.now()+INT[nb]*DAY}
-  const rec=Object.assign({},c,{box:nb,due,mine:c.mine||'',seen:(c.seen||0)+1});delete rec._dir;await put('fav',rec);
+  const rec=Object.assign({},c,{box:nb,due,mine:c.mine||'',seen:(c.seen||0)+1,u:Date.now()});delete rec._dir;await put('fav',rec);
   rq.shift();if(g===0&&!practice)rq.push(Object.assign(rec,{_dir:undefined}));done++;flip=false;renderRev()});
 }
 $('#rdir').onchange=()=>{rq.forEach(c=>delete c._dir);flip=false;renderRev()};
@@ -545,7 +571,7 @@ $('#pprompt').onclick=async()=>{if(!lastPara)return toast('Generate a paragraph 
  try{await navigator.clipboard.writeText(t);toast('Prompt copied')}catch(_){toast('Copy failed')}};
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
-updBadge();
+updBadge();backupInfo();
 $('#qf').onsubmit=e=>{e.preventDefault();$('#q').blur();lookup($('#q').value)};
 const grow=()=>{const t=$('#q');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,240)+'px'};$('#q').addEventListener('input',grow);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();lookup($('#q').value)}});
