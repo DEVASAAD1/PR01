@@ -238,7 +238,7 @@ async function getJSON(u,ms=9000){const c=new AbortController();const t=setTimeo
  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 // Google Translate (endpoint public gratuit): détection + traduction + dictionnaire + définitions + exemples
 async function gtx(q,tl,sl='auto'){
- const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&hl=fr&dt=t&dt=bd&dt=md&dt=ex&dt=ss&dt=rm&dj=1&q='+encodeURIComponent(q);
+ const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&hl=fr&dt=t&dt=bd&dt=md&dt=ex&dt=ss&dt=rm&dt=qca&dj=1&q='+encodeURIComponent(q);
  return getJSON(u);
 }
 // Secours traduction: MyMemory
@@ -273,14 +273,18 @@ async function lookup(raw,opt={}){
  const q=raw.trim().replace(/\s+/g,' ');if(!q)return;
  $('#out').innerHTML='<div class="load"></div>';
  const words=q.split(' ').length;
+ if(opt.fixed)$('#q').value=q;
  let src=guessLang(q);
- const r={q,src,tr:{},defs:[],syn:[],examples:[],phon:'',audio:'',usage:[],ary:'',scan:!!opt.scan};
+ const r={q,src,tr:{},defs:[],syn:[],examples:[],phon:'',audio:'',usage:[],ary:'',scan:!!opt.scan,typed:opt.fixed||''};
+ const lq=q.toLowerCase();
  // 1) Google: on demande la cible principale, on récupère la langue détectée
  const tgs=targets.filter(t=>t!=='ary');
  try{
   const first=tgs.find(t=>t!==src)||'en';
   const g=await gtx(q,first);
   if(g.src&&['en','fr','ar'].includes(g.src))src=g.src;
+  const fix=strip(g.spell?.spell_res||'');
+  if(!opt.fixed&&fix&&fix.toLowerCase()!==q.toLowerCase())return lookup(fix,{...opt,fixed:q});
   r.src=src;
   r.tr[first]=(g.sentences||[]).map(s=>s.trans||'').join('').trim();
   if(g.dict)r.alt=g.dict.map(d=>({pos:d.pos,terms:d.terms.slice(0,6)}));
@@ -296,10 +300,10 @@ async function lookup(raw,opt={}){
  // 2) Dictionnaires pour mots / expressions courtes
  if(words<=5&&src!=='ar'){
   const jobs=[];
-  if(src==='en')jobs.push(freeDict(q).then(d=>{const e=d[0];r.phon=r.phon||(e.phonetic||e.phonetics?.find(p=>p.text)?.text||'');r.audio=e.phonetics?.find(p=>p.audio)?.audio||'';
+  if(src==='en')jobs.push(freeDict(lq).then(d=>{const e=d[0];r.phon=r.phon||(e.phonetic||e.phonetics?.find(p=>p.text)?.text||'');r.audio=e.phonetics?.find(p=>p.audio)?.audio||'';
    if(!r.defs.length)e.meanings.forEach(m=>m.definitions.slice(0,3).forEach(d=>r.defs.push({pos:m.partOfSpeech,def:d.definition,ex:d.example||'',lab:[]})));
    e.meanings.forEach(m=>(m.synonyms||[]).forEach(x=>r.syn.length<14&&!r.syn.includes(x)&&r.syn.push(x)))}).catch(()=>{}));
-  jobs.push(wikt(q).then(w=>{const L=w[src]||[];r.wk=[];L.slice(0,3).forEach(p=>p.definitions.slice(0,4).forEach(d=>{const t=strip(d.definition);if(t)r.wk.push({pos:p.partOfSpeech,def:t,ex:(d.examples||[]).map(strip)[0]||''})}))}).catch(()=>{}));
+  jobs.push(wikt(lq).then(w=>{const L=w[src]||[];r.wk=[];L.slice(0,3).forEach(p=>p.definitions.slice(0,4).forEach(d=>{const t=strip(d.definition);if(t)r.wk.push({pos:p.partOfSpeech,def:t,ex:(d.examples||[]).map(strip)[0]||''})}))}).catch(()=>{}));
   await Promise.all(jobs);
  }
  if(r.wk&&(!r.defs.length||src==='fr')){if(src==='fr')r.defs=r.wk.concat(r.defs).slice(0,10);else r.defs=r.wk}
@@ -310,6 +314,9 @@ async function lookup(raw,opt={}){
  // fiche existante ? on reprend les notes de l'utilisateur
  const old=(await all('fav')).find(f=>f.key===keyOf(q));
  if(old){r.ary=old.ary||'';r.usage=old.usage||r.usage;r.note=old.note||''}
+ if(!opt.fixed&&r.src==='en'&&!r.defs.length&&words<=2&&/^[a-z' -]+$/i.test(q)){
+  try{const sg=await getJSON('https://api.datamuse.com/sug?max=1&s='+encodeURIComponent(lq),5000);const w=sg?.[0]?.word;
+   if(w&&w.toLowerCase()!==lq)return lookup(w,{...opt,fixed:q})}catch(_){}}
  current=r;await render();if(r.scan)$('#out').scrollIntoView({behavior:'smooth',block:'start'});
  if(!r.scan)put('hist',histRecord(r));
 }
@@ -330,6 +337,7 @@ async function render(){
  const ex=r.examples.map(e=>`<li class="ex">${String(e).includes('<b>')?esc(strip(e)).replace(new RegExp('('+r.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<b>$1</b>'):esc(e)}</li>`).join('');
  $('#out').innerHTML=`<article class="card">
   <div class="head"><div style="flex:1"><h2 ${r.src==='ar'?'lang="ar"':''}>${esc(r.q)}</h2>
+   ${r.typed?`<div class="msg">✏️ Corrected — you typed « <button class="sm" id="orig" style="min-height:32px;padding:2px 8px">${esc(r.typed)}</button> »</div>`:''}
    <div class="meta"><span class="tag">${LN[r.src]||r.src} · detected</span>${r.scan?'<span class="tag biz">📷 scan — ★ to save</span>':''}${r.phon?`<span>${esc(r.phon)}</span>`:''}</div></div>
    <button class="ic" id="say" aria-label="Listen">${spk}</button>
    <button class="ic star ${isFav?'on':''}" id="fav" aria-label="Favorite">${star}</button></div>
@@ -344,6 +352,7 @@ async function render(){
   ${!Object.values(r.tr).some(Boolean)?`<p class="msg err">Couldn't reach the dictionaries (connection?). Try again.</p>`:(!defs&&!ex?`<p class="msg">No dictionary definition for this expression — translation only.</p>`:'')}
  </article>`;
  $('#fav').onclick=toggleFav;
+ const og=$('#orig');if(og)og.onclick=()=>lookup(r.typed,{fixed:r.typed});
  $('#say').onclick=()=>{if(r.audio){new Audio(r.audio).play().catch(()=>speak(r.q,r.src))}else speak(r.q,r.src)};
  const a=$('#ary');if(a)a.oninput=()=>{r.ary=a.value;autosave()};
  $('#uadd').onchange=e=>{const v=e.target.value;if(v&&!r.usage.includes(v)){r.usage=r.usage.filter(x=>x!=='General communication');r.usage.push(v)}render();autosave()};
