@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Kalima — dictionary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pro vocabulary notebook (business IT/AI), calm and fast
+   IDEA: une fiche de lexique qu'on tamponne et range dans son classeur
+   PICTURE: la fiche résultat elle-même, grande, en haut
+   COLOUR/TYPE: nuit bleu profond, néons doux cyan + violet (sans éblouir); Instrument Sans + Noto Naskh Arabic
+   LAYOUT: mobile d'abord, barre d'onglets en bas, une colonne */
+:root,:root[data-theme]{color-scheme:dark;
+--bg:#0a0e1a;--card:#111729;--ink:#e3e8f4;--mute:#8a94ad;--line:#1f2944;
+--brand:#0d1326;--brand2:#7dd3e8;--acc:#9d8cff;--chip:#161e36;--glow:0 0 0 1px #2a3560,0 8px 30px rgb(110 120 255/.12)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(600px 320px at 85% -5%,rgb(157 140 255/.16),transparent 70%),radial-gradient(500px 300px at 0% 10%,rgb(125 211 232/.10),transparent 70%)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+[lang=ar],.ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;line-height:1.8}
+header{background:linear-gradient(135deg,#0d1326,#151b3a 60%,#1b1f45);color:var(--ink);padding:calc(20px + env(safe-area-inset-top)) 18px 30px;border-bottom:1px solid var(--line)}
+header h1 span{background:linear-gradient(90deg,var(--brand2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1{margin:0;font-size:28px;line-height:1.05;letter-spacing:-.01em}
+header p{margin:4px 0 0;opacity:.8;font-size:14px}
+header{padding-inline:max(18px,calc((100vw - var(--maxw))/2 + clamp(12px,3vw,24px)))!important}
+:root{--maxw:760px}
+@media(min-width:900px){:root{--maxw:960px}header h1{font-size:36px}.flash{max-width:640px;margin-inline:auto}.card.flash{margin-inline:auto}}
+@media(min-width:1400px){:root{--maxw:1100px}}
+main{max-width:var(--maxw);margin:0 auto;padding:0 clamp(12px,3vw,24px)}
+.view{display:none}.view.on{display:block}
+form.q{display:flex;gap:8px;margin:-18px 0 14px;background:var(--card);border-radius:16px;padding:8px;box-shadow:var(--glow);border:1px solid var(--line)}
+form.q textarea{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;resize:none;padding:12px;min-height:64px;max-height:240px;outline:none;line-height:1.4}
+button{font:inherit;cursor:pointer}
+.go{background:linear-gradient(135deg,var(--brand2),var(--acc));color:#0a0e1a;border:0;border-radius:12px;padding:0 18px;font-weight:700;min-height:48px}
+.go:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;align-items:center;font-size:14px;color:var(--mute)}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:36px}
+.pill.on{background:color-mix(in srgb,var(--acc) 25%,var(--card));color:var(--ink);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--glow)}
+.head{display:flex;gap:10px;align-items:flex-start}
+.head h2{margin:0;font-size:32px;line-height:1.1;flex:1;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ic{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px}
+.ic.star.on{background:#f5c96b;border-color:#f5c96b;color:#1a1200}
+.tr{display:grid;gap:8px;margin:16px 0 4px}
+.tr div{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:baseline;padding:10px 12px;background:var(--chip);border-radius:12px}
+.tr b{font-size:13px;color:var(--mute);font-weight:600}
+.tr span{font-size:19px;font-weight:600}
+.tr input{width:100%;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:6px 8px;border-radius:8px}
+h3{font-size:13px;color:var(--mute);margin:18px 0 8px;font-weight:600}
+.pos{display:inline-block;font-size:12px;background:color-mix(in srgb,var(--brand2) 18%,transparent);color:var(--brand2);border-radius:6px;padding:1px 8px;margin:10px 0 4px}
+ol{margin:4px 0;padding-inline-start:22px}ol li{margin:6px 0}
+.ex{color:var(--mute);font-style:italic;display:block;margin-top:2px}
+.ex b{color:var(--ink);font-style:normal}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;border-radius:99px;padding:4px 10px;background:color-mix(in srgb,var(--acc) 22%,transparent);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.syn{display:flex;flex-wrap:wrap;gap:6px}
+.syn button{border:1px solid var(--line);background:transparent;color:var(--brand2);border-radius:99px;padding:4px 10px;font-size:14px;min-height:32px}
+select{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.msg{color:var(--mute);font-size:14px}
+.err{color:#ff8a8a}
+.tag.biz{background:color-mix(in srgb,var(--brand2) 16%,transparent);border-color:color-mix(in srgb,var(--brand2) 55%,transparent)}
+.load{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acc),transparent);animation:l 1s linear infinite;background-size:200% 100%}
+@keyframes l{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.load{animation:none}}
+/* listes */
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.tools input{flex:1 1 180px;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;min-height:44px}
+.sm{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:start;padding:10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.w{font-weight:700}
+td .x{color:var(--mute);font-style:italic;font-size:14px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.li:first-child{border-radius:14px 14px 0 0}.li:last-child{border-radius:0 0 14px 14px;border-bottom:0}
+.li button.t{flex:1;text-align:start;background:none;border:0;color:var(--ink);padding:0;min-height:44px}
+.li small{color:var(--mute);display:block}
+nav{position:fixed;inset:auto 0 0 0;padding-inline:max(0px,calc((100vw - var(--maxw))/2));background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border:0;color:var(--mute);padding:10px 0 12px;display:grid;justify-items:center;gap:2px;font-size:13px;min-height:60px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--brand2);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+nav button{position:relative}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--acc);color:#0a0e1a;font-size:11px;font-weight:700;border-radius:99px;padding:0 6px;line-height:18px}
+.ic.cam{align-self:center;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;padding:6px 9px;font-size:16px;min-height:38px}
+.chips button.sel{background:color-mix(in srgb,var(--acc) 35%,var(--chip));border-color:var(--acc)}
+.chips br{flex-basis:100%;content:""}
+textarea.ocr{width:100%;min-height:90px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px;font:inherit;font-size:16px}
+.go.sm2{min-height:44px;padding:0 14px;font-size:15px}
+.ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);min-height:36px}
+.sec{font-size:22px;margin:22px 0 10px;line-height:1.1}
+.method summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.method li{margin:8px 0}.method b{color:var(--brand2)}
+.boxes{display:grid;gap:6px;margin:10px 0}
+.boxes div{display:grid;grid-template-columns:76px 1fr 34px;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.boxes i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--brand2),var(--acc));min-width:2px}
+.flash{text-align:center;padding:28px 18px;min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.flash .big{font-size:34px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.flash .hint{color:var(--mute);font-size:14px}
+.flash .back{text-align:start;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.grade button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;min-height:54px;font-size:14px;font-weight:600}
+.grade button small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.grade .g0{border-color:#ff8a8a66}.grade .g3{border-color:#7dd3e866}
+.para{font-size:18px;line-height:1.75}
+.para mark{background:color-mix(in srgb,var(--acc) 28%,transparent);color:var(--ink);border-radius:5px;padding:0 3px;font-weight:600;cursor:pointer}
+.para mark.hid{color:transparent;background:var(--chip);border-bottom:2px dashed var(--acc);min-width:60px;display:inline-block}
+.gl{display:grid;gap:4px;margin-top:12px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){
+ form.q{flex-wrap:wrap;padding:10px}
+ form.q textarea{flex:1 1 100%;min-height:110px;font-size:19px;padding:12px 10px}
+ form.q .go{flex:1;min-height:52px;font-size:17px}
+ form.q .cam{width:52px;height:52px}
+ .grade button{min-height:60px}
+}
+@media(min-width:601px) and (max-width:899px){form.q textarea{min-height:80px}}
+@media(max-width:600px){
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7.5em}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mute);font-size:13px}
+ .stack td:empty{display:none}
+ .head h2{font-size:27px}
+}
+</style>
+</head>
+<body>
+<header><h1><span>Kalima</span></h1><p>Type any word, sentence or expression — the language is detected automatically.</p></header>
+
+<main>
+<section id="v-search" class="view on">
+ <form class="q" id="qf">
+  <textarea id="q" rows="3" placeholder="Type a word or expression…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <label class="ic cam" for="cam" aria-label="Scan an image" title="Photo / screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
+  <input type="file" id="cam" accept="image/*" hidden>
+  <button class="go" type="submit">Search</button>
+ </form>
+ <div class="langs" id="langs"><span>Translate to:</span></div>
+ <div id="scan"></div>
+ <div id="out"><div class="empty">Type something above and tap <b>Search</b>.</div></div>
+</section>
+
+<section id="v-rev" class="view">
+ <h2 class="sec">Review</h2>
+ <details class="card method"><summary>🧠 How this method helps you remember</summary><ol>
+  <li><b>Active recall</b> — look at the word and try to recall its meaning before flipping the card. That effort is what fixes it in memory.</li>
+  <li><b>Spaced repetition (Leitner)</b> — you see each word again just before you would forget it (Ebbinghaus forgetting curve): 1d → 2d → 4d → 8d → 16d → 32d. Forget it and it goes back to box 1.</li>
+  <li><b>Generation effect</b> — write your own sentence with the word, about your work (IT, meetings, clients…). What you produce yourself sticks longer.</li>
+  <li><b>Story / context</b> — the paragraph links your words in one story, and fill-in-the-blanks mode makes you pull each word from memory.</li>
+  <li><b>Dual coding</b> — listen with 🔊 and repeat it out loud. 10 minutes a day is enough.</li></ol></details>
+ <div class="card"><div class="row" style="justify-content:space-between"><b id="rcount">—</b>
+  <select id="rdir" aria-label="Direction"><option value="f">Expression → meaning</option><option value="r">Meaning → expression</option><option value="m">Mix</option></select></div>
+  <div class="boxes" id="rboxes"></div></div>
+ <div id="flash"></div>
+ <h2 class="sec">Memory paragraph</h2>
+ <div class="card">
+  <div class="row"><select id="psrc"><option value="hist">From history</option><option value="fav">From favorites</option><option value="due">Due for review</option></select>
+  <select id="plang"><option value="en">English</option><option value="fr">French</option></select>
+  <button class="go sm2" id="pgo">Generate</button></div>
+  <div class="row" style="margin-top:8px"><button class="sm" id="pcloze">Fill-in-the-blanks</button><button class="sm" id="psay">🔊 Listen</button><button class="sm" id="pprompt">Copy prompt (natural story)</button></div>
+  <div id="para" style="margin-top:14px"><p class="msg">Pick a source and tap Generate: the app combines your words into one story, with their examples.</p></div>
+ </div>
+</section>
+
+<section id="v-fav" class="view">
+ <div class="tools">
+  <input id="ff" placeholder="Search favorites…" type="search">
+  <select id="fu"><option value="">All usages</option></select>
+ </div>
+ <div class="tools">
+  <button class="sm" id="exp">Copy backup (JSON)</button>
+  <button class="sm" id="imp">Import backup</button>
+  <input type="file" id="impf" accept=".json,application/json" hidden>
+ </div>
+ <div id="favs"></div>
+</section>
+
+<section id="v-hist" class="view">
+ <div class="tools"><input id="hf" placeholder="Search history…" type="search"><button class="sm" id="hclr">Clear history</button></div>
+ <div id="hist"></div>
+</section>
+</main>
+
+<nav>
+ <button data-v="search" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button>
+ <button data-v="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Review<span class="badge" id="nb" hidden></span></button>
+ <button data-v="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favorites</button>
+ <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return d.textContent.trim()};
+const LN={en:'English',fr:'French',ar:'Arabic',ary:'Darija'};
+const USAGES=['Business English','Business French','IT / Tech','AI','Networking','Cybersecurity','Cloud / DevOps','IT Management / ITIL','General communication','Formal / Written','Informal','Slang','Legal / Contracts','Academic'];
+const PRO=new Set(['Business English','Business French','IT / Tech','AI','Networking','Cybersecurity','Cloud / DevOps','IT Management / ITIL']);
+let targets=JSON.parse(localStorage.getItem('k_tg')||'["en","fr","ar","ary"]');
+let current=null;
+
+/* ---------- base de données locale (IndexedDB) ---------- */
+let dbp=new Promise((ok,ko)=>{const r=indexedDB.open('kalima',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('fav',{keyPath:'key'});d.createObjectStore('hist',{keyPath:'key'})};
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const tx=async(st,mode,fn)=>{const d=await dbp;return new Promise((ok,ko)=>{const t=d.transaction(st,mode);const s=t.objectStore(st);const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})};
+const all=st=>tx(st,'readonly',s=>s.getAll());
+const put=(st,v)=>tx(st,'readwrite',s=>s.put(v));
+const del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
+const clr=st=>tx(st,'readwrite',s=>s.clear());
+const keyOf=t=>t.trim().toLowerCase();
+
+/* ---------- langue ---------- */
+function guessLang(t){
+ if(/[\u0600-\u06FF]/.test(t))return 'ar';
+ const w=t.toLowerCase();
+ if(/[àâçéèêëîïôûùüÿœæ]/.test(w))return 'fr';
+ const fr=/\b(le|la|les|un|une|des|du|de|et|est|avoir|être|faire|je|tu|il|nous|vous|ils|pour|avec|dans|sur|pas|que|qui|ce|cette|mon|ton|son|au|aux)\b/g;
+ const en=/\b(the|a|an|is|are|to|of|and|in|on|for|with|it|you|i|we|they|be|have|do|that|this|my|your|at|by|get|make|take)\b/g;
+ return (w.match(fr)||[]).length>(w.match(en)||[]).length?'fr':'en';
+}
+
+/* ---------- APIs gratuites (aucun token Claude) ---------- */
+async function getJSON(u,ms=9000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+// Google Translate (endpoint public gratuit): détection + traduction + dictionnaire + définitions + exemples
+async function gtx(q,tl,sl='auto'){
+ const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&hl=fr&dt=t&dt=bd&dt=md&dt=ex&dt=ss&dt=rm&dj=1&q='+encodeURIComponent(q);
+ return getJSON(u);
+}
+// Secours traduction: MyMemory
+async function mymem(q,sl,tl){const j=await getJSON('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+sl+'|'+tl);return j?.responseData?.translatedText||''}
+// Dictionnaire anglais: dictionaryapi.dev
+async function freeDict(w){return getJSON('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w))}
+// Wiktionary (EN + FR): définitions, exemples, registres (informal, business…)
+async function wikt(w){return getJSON('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(w.replace(/ /g,'_')))}
+
+/* ---------- registre / usage ---------- */
+const RULES=[
+ ['AI',/\b(artificial intelligence|machine learning|deep learning|neural|llm|model|prompt|inference|training|dataset|agent|agentic|chatbot|embedding|fine-?tun|hallucinat|intelligence artificielle|apprentissage|réseau de neurones|modèle|entraînement)/i],
+ ['Networking',/\b(network|router|routing|switch|bandwidth|latency|protocol|tcp|udp|ip address|vlan|dns|dhcp|firewall|gateway|subnet|wi-?fi|lan|wan|vpn|réseau|routeur|passerelle|bande passante|latence|protocole|pare-feu)/i],
+ ['Cybersecurity',/\b(security|secure|cyber|threat|vulnerab|exploit|breach|malware|phishing|encrypt|authenticat|compliance|iso 27001|audit|risk|sécurité|menace|chiffr|conformité|risque|piratage)/i],
+ ['Cloud / DevOps',/\b(cloud|server|deploy|container|docker|kubernetes|pipeline|ci\/cd|devops|scalab|hosting|saas|paas|iaas|serveur|déploie|hébergement|virtualis)/i],
+ ['IT Management / ITIL',/\b(itil|service desk|incident|change management|sla|kpi|governance|stakeholder|roadmap|backlog|scrum|agile|project manag|escalat|ticket|gouvernance|gestion de projet|parties prenantes|pilotage)/i],
+ ['IT / Tech',/\b(computing|computer|software|hardware|programming|code|coding|database|data|internet|api|application|system|bug|debug|informatique|logiciel|base de données|données|système|développ)/i],
+ ['Business English',/\b(business|commerce|finance|financial|marketing|management|corporate|economics|accounting|stock|trade|investment|meeting|deadline|leverage|revenue|negotiat|client|customer|budget|roi|proposal|invoice|contract|onboard|follow[- ]up|touch base|wrap up|outsourc|benchmark)/i],
+ ['Business French',/\b(entreprise|affaires|comptab|chiffre d'affaires|réunion|délai|échéance|devis|facture|client|fournisseur|cahier des charges|livrable|prestataire|appel d'offres|relancer|ordre du jour|compte rendu|bilan|budget|négoci)/i],
+ ['Informal',/\b(informal|colloquial|familier|familiar|casual|fam\.)\b/i],
+ ['Slang',/\b(slang|argot|vulgar|vulgaire|offensive|verlan)\b/i],
+ ['Formal / Written',/\b(formal|soutenu|written|officialese)\b/i],
+ ['Academic',/\b(academic|scientific|mathematics|philosophy|linguistics|physics|chemistry|biology|statistics)\b/i],
+ ['Legal / Contracts',/\b(law|legal|juridique|droit|court|liability|clause|tribunal)\b/i]];
+function classify(text,src){const s=new Set();for(const[n,re]of RULES)if(re.test(text))s.add(n);
+ if(s.has('Business English')&&src==='fr'){s.delete('Business English');s.add('Business French')}
+ if(s.has('Business French')&&src==='en'&&!/[àâçéèêîôû]/.test(text)){s.delete('Business French');s.add('Business English')}
+ if(!s.size)s.add('General communication');return [...s].sort((a,b)=>PRO.has(b)-PRO.has(a)).slice(0,4)}
+
+/* ---------- recherche ---------- */
+async function lookup(raw,opt={}){
+ const q=raw.trim().replace(/\s+/g,' ');if(!q)return;
+ $('#out').innerHTML='<div class="load"></div>';
+ const words=q.split(' ').length;
+ let src=guessLang(q);
+ const r={q,src,tr:{},defs:[],syn:[],examples:[],phon:'',audio:'',usage:[],ary:'',scan:!!opt.scan};
+ // 1) Google: on demande la cible principale, on récupère la langue détectée
+ const tgs=targets.filter(t=>t!=='ary');
+ try{
+  const first=tgs.find(t=>t!==src)||'en';
+  const g=await gtx(q,first);
+  if(g.src&&['en','fr','ar'].includes(g.src))src=g.src;
+  r.src=src;
+  r.tr[first]=(g.sentences||[]).map(s=>s.trans||'').join('').trim();
+  if(g.dict)r.alt=g.dict.map(d=>({pos:d.pos,terms:d.terms.slice(0,6)}));
+  if(g.definitions)g.definitions.forEach(d=>d.entry.forEach(e=>r.defs.push({pos:d.pos,def:e.gloss,ex:e.example||'',lab:(e.label_info?.register||[]).concat(e.label_info?.subject||[])})));
+  if(g.examples?.example)r.examples=g.examples.example.slice(0,4).map(e=>e.text);
+  if(g.synsets)g.synsets.forEach(s=>s.entry.forEach(e=>(e.synonym||[]).forEach(x=>r.syn.length<14&&!r.syn.includes(x)&&r.syn.push(x))));
+  const rm=(g.sentences||[]).find(s=>s.src_translit);if(rm)r.phon=rm.src_translit;
+  await Promise.all(tgs.filter(t=>t!==src&&t!==first).map(async t=>{try{const g2=await gtx(q,t,src);r.tr[t]=(g2.sentences||[]).map(s=>s.trans||'').join('').trim()}catch(e){}}));
+ }catch(e){
+  r.src=src;
+  await Promise.all(tgs.filter(t=>t!==src).map(async t=>{try{r.tr[t]=await mymem(q,src,t)}catch(_){}}));
+ }
+ // 2) Dictionnaires pour mots / expressions courtes
+ if(words<=5&&src!=='ar'){
+  const jobs=[];
+  if(src==='en')jobs.push(freeDict(q).then(d=>{const e=d[0];r.phon=r.phon||(e.phonetic||e.phonetics?.find(p=>p.text)?.text||'');r.audio=e.phonetics?.find(p=>p.audio)?.audio||'';
+   if(!r.defs.length)e.meanings.forEach(m=>m.definitions.slice(0,3).forEach(d=>r.defs.push({pos:m.partOfSpeech,def:d.definition,ex:d.example||'',lab:[]})));
+   e.meanings.forEach(m=>(m.synonyms||[]).forEach(x=>r.syn.length<14&&!r.syn.includes(x)&&r.syn.push(x)))}).catch(()=>{}));
+  jobs.push(wikt(q).then(w=>{const L=w[src]||[];r.wk=[];L.slice(0,3).forEach(p=>p.definitions.slice(0,4).forEach(d=>{const t=strip(d.definition);if(t)r.wk.push({pos:p.partOfSpeech,def:t,ex:(d.examples||[]).map(strip)[0]||''})}))}).catch(()=>{}));
+  await Promise.all(jobs);
+ }
+ if(r.wk&&(!r.defs.length||src==='fr')){if(src==='fr')r.defs=r.wk.concat(r.defs).slice(0,10);else r.defs=r.wk}
+ if(!r.examples.length)r.examples=r.defs.filter(d=>d.ex).map(d=>d.ex).slice(0,3);
+ // 3) usage
+ const blob=[q,...Object.values(r.tr),...r.defs.map(d=>d.def+' '+(d.lab||[]).join(' ')),...(r.wk||[]).map(d=>d.def)].join(' ');
+ r.usage=classify(blob,r.src);
+ // fiche existante ? on reprend les notes de l'utilisateur
+ const old=(await all('fav')).find(f=>f.key===keyOf(q));
+ if(old){r.ary=old.ary||'';r.usage=old.usage||r.usage;r.note=old.note||''}
+ current=r;await render();if(r.scan)$('#out').scrollIntoView({behavior:'smooth',block:'start'});
+ if(!r.scan)put('hist',histRecord(r));
+}
+function mainMeaning(r){const o=['ar','fr','en'].filter(t=>t!==r.src&&r.tr[t]);return o.map(t=>r.tr[t]).join(' · ')}
+
+/* ---------- rendu ---------- */
+const star='<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>';
+const spk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>';
+async function render(){
+ const r=current;if(!r)return;
+ const isFav=!!(await all('fav')).find(f=>f.key===keyOf(r.q));
+ const trRows=targets.filter(t=>t!==r.src).map(t=>t==='ary'
+  ?`<div><b>Darija</b><input id="ary" class="ar" dir="rtl" placeholder="add the Darija meaning…" value="${esc(r.ary)}"></div>`
+  :`<div><b>${LN[t]}</b><span ${t==='ar'?'lang="ar"':''}>${esc(r.tr[t]||'—')}</span></div>`).join('');
+ const byPos={};r.defs.forEach(d=>(byPos[d.pos||'—']??=[]).push(d));
+ const defs=Object.entries(byPos).map(([p,l])=>`<span class="pos">${esc(p)}</span><ol>${l.slice(0,5).map(d=>`<li>${esc(d.def)}${d.lab?.length?` <span class="tag">${esc(d.lab.join(', '))}</span>`:''}${d.ex?`<span class="ex">“${esc(d.ex)}”</span>`:''}</li>`).join('')}</ol>`).join('');
+ const alt=(r.alt||[]).map(a=>`<span class="pos">${esc(a.pos)}</span> <span ${a.terms.some(x=>/[\u0600-\u06FF]/.test(x))?'lang="ar"':''}>${esc(a.terms.join(' · '))}</span>`).join('<br>');
+ const ex=r.examples.map(e=>`<li class="ex">${String(e).includes('<b>')?esc(strip(e)).replace(new RegExp('('+r.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<b>$1</b>'):esc(e)}</li>`).join('');
+ $('#out').innerHTML=`<article class="card">
+  <div class="head"><div style="flex:1"><h2 ${r.src==='ar'?'lang="ar"':''}>${esc(r.q)}</h2>
+   <div class="meta"><span class="tag">${LN[r.src]||r.src} · detected</span>${r.scan?'<span class="tag biz">📷 scan — ★ to save</span>':''}${r.phon?`<span>${esc(r.phon)}</span>`:''}</div></div>
+   <button class="ic" id="say" aria-label="Listen">${spk}</button>
+   <button class="ic star ${isFav?'on':''}" id="fav" aria-label="Favorite">${star}</button></div>
+  <div class="tr">${trRows}</div>
+  ${alt?`<h3>Possible translations</h3><div>${alt}</div>`:''}
+  ${defs?`<h3>Definitions (${LN[r.src]})</h3>${defs}`:''}
+  ${ex?`<h3>Examples</h3><ol>${ex}</ol>`:''}
+  ${r.syn.length?`<h3>Synonyms</h3><div class="syn">${r.syn.map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+  <h3>Where to use it</h3>
+  <div class="tags" id="utags">${r.usage.map(u=>`<span class="tag ${PRO.has(u)?'biz':''}">${esc(u)}</span>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><select id="uadd"><option value="">+ Change / add usage…</option>${USAGES.map(u=>`<option>${esc(u)}</option>`).join('')}</select><button class="sm" id="ureset">Reset</button></div>
+  ${!Object.values(r.tr).some(Boolean)?`<p class="msg err">Couldn't reach the dictionaries (connection?). Try again.</p>`:(!defs&&!ex?`<p class="msg">No dictionary definition for this expression — translation only.</p>`:'')}
+ </article>`;
+ $('#fav').onclick=toggleFav;
+ $('#say').onclick=()=>{if(r.audio){new Audio(r.audio).play().catch(()=>speak(r.q,r.src))}else speak(r.q,r.src)};
+ const a=$('#ary');if(a)a.oninput=()=>{r.ary=a.value;autosave()};
+ $('#uadd').onchange=e=>{const v=e.target.value;if(v&&!r.usage.includes(v)){r.usage=r.usage.filter(x=>x!=='General communication');r.usage.push(v)}render();autosave()};
+ $('#ureset').onclick=()=>{r.usage=['General communication'];render();autosave()};
+ document.querySelectorAll('.syn button').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.s;lookup(b.dataset.s)});
+}
+function speak(t,l){try{const u=new SpeechSynthesisUtterance(t);u.lang={en:'en-US',fr:'fr-FR',ar:'ar-SA'}[l]||'en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Audio not supported in this browser')}}
+function histRecord(r){return{key:keyOf(r.q),q:r.q,src:r.src,mean:mainMeaning(r),ex:r.examples[0]?strip(r.examples[0]):'',usage:r.usage,ar:r.tr.ar||'',t:Date.now()}}
+async function saveFav(r){const old=(await all('fav')).find(f=>f.key===keyOf(r.q));
+ await put('fav',Object.assign({box:1,due:Date.now()},old||{},favRecord(r),old?{t:old.t}:{}))}
+function favRecord(r){return{key:keyOf(r.q),q:r.q,src:r.src,tr:r.tr,ary:r.ary||'',
+ meaning:mainMeaning(r),def:r.defs[0]?.def||'',example:r.examples[0]?strip(r.examples[0]):'',usage:r.usage,t:Date.now()}}
+let st;function autosave(){clearTimeout(st);st=setTimeout(async()=>{const r=current;if((await all('fav')).find(f=>f.key===keyOf(r.q)))await saveFav(r)},500)}
+async function toggleFav(){const r=current;const k=keyOf(r.q);
+ if((await all('fav')).find(f=>f.key===k)){await del('fav',k);toast('Removed from favorites')}else{await saveFav(r);await put('hist',histRecord(r));toast('⭐ Saved to favorites and history')}
+ updBadge();
+ render()}
+
+/* ---------- favoris ---------- */
+async function renderFav(){
+ const f=$('#ff').value.trim().toLowerCase(),u=$('#fu').value;
+ let L=(await all('fav')).sort((a,b)=>b.t-a.t);
+ if(f)L=L.filter(x=>(x.q+' '+x.meaning+' '+x.ary+' '+x.def).toLowerCase().includes(f));
+ if(u)L=L.filter(x=>(x.usage||[]).includes(u));
+ if(!L.length){$('#favs').innerHTML='<div class="empty">No favorites yet. Tap ★ on a card to save it.</div>';return}
+ $('#favs').innerHTML=`<table class="stack"><thead><tr><th>Expression</th><th>Meaning</th><th>Example</th><th>Usage</th><th></th></tr></thead><tbody>${L.map(x=>`<tr>
+  <td class="w" data-l="Expression"><button class="t" data-q="${esc(x.q)}" style="background:none;border:0;color:var(--brand2);font:inherit;font-weight:700;padding:0;text-align:start">${esc(x.q)}</button><br><small class="msg">${esc(LN[x.src]||'')}</small></td>
+  <td data-l="Meaning">${x.tr?.ar?`<div lang="ar">${esc(x.tr.ar)}</div>`:''}${x.ary?`<div lang="ar">Darija: ${esc(x.ary)}</div>`:''}${['fr','en'].filter(t=>t!==x.src&&x.tr?.[t]).map(t=>`<div>${esc(x.tr[t])}</div>`).join('')}${x.def?`<div class="x">${esc(x.def)}</div>`:''}</td>
+  <td data-l="Example"><span class="x">${esc(x.example)}</span></td>
+  <td data-l="Usage"><div class="tags">${(x.usage||[]).map(u=>`<span class="tag ${PRO.has(u)?'biz':''}">${esc(u)}</span>`).join('')}</div></td>
+  <td data-l=""><button class="sm" data-d="${esc(x.key)}" aria-label="Delete">Delete</button></td></tr>`).join('')}</tbody></table>
+  <p class="msg">${L.length} expression(s)</p>`;
+ document.querySelectorAll('#favs [data-q]').forEach(b=>b.onclick=()=>{go('search');$('#q').value=b.dataset.q;lookup(b.dataset.q)});
+ document.querySelectorAll('#favs [data-d]').forEach(b=>b.onclick=async()=>{await del('fav',b.dataset.d);renderFav()});
+}
+$('#fu').innerHTML+=USAGES.map(u=>`<option>${esc(u)}</option>`).join('');
+$('#ff').oninput=renderFav;$('#fu').onchange=renderFav;
+$('#exp').onclick=async()=>{const d=JSON.stringify(await all('fav'));try{await navigator.clipboard.writeText(d);toast('Backup copied — paste it in Notes or Drive')}catch(e){toast('Copy failed')}};
+$('#imp').onclick=()=>$('#impf').click();
+$('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const L=JSON.parse(await f.text());for(const x of L)if(x.key&&x.q)await put('fav',x);toast(L.length+' favorites imported');renderFav()}catch(_){toast('Invalid file')}};
+
+/* ---------- historique ---------- */
+async function renderHist(){
+ const f=$('#hf').value.trim().toLowerCase();
+ let L=(await all('hist')).sort((a,b)=>b.t-a.t);
+ if(f)L=L.filter(x=>(x.q+' '+x.mean).toLowerCase().includes(f));
+ const favs=new Set((await all('fav')).map(x=>x.key));
+ if(!L.length){$('#hist').innerHTML='<div class="empty">History is empty.</div>';return}
+ $('#hist').innerHTML=L.slice(0,300).map(x=>`<div class="li"><button class="t" data-q="${esc(x.q)}"><b ${x.src==='ar'?'lang="ar"':''}>${favs.has(x.key)?'★ ':''}${esc(x.q)}</b><small>${esc(x.mean)} · ${new Date(x.t).toLocaleDateString('en-GB')}</small></button><button class="sm" data-d="${esc(x.key)}" aria-label="Delete">✕</button></div>`).join('');
+ document.querySelectorAll('#hist [data-q]').forEach(b=>b.onclick=()=>{go('search');$('#q').value=b.dataset.q;lookup(b.dataset.q)});
+ document.querySelectorAll('#hist [data-d]').forEach(b=>b.onclick=async()=>{await del('hist',b.dataset.d);renderHist()});
+}
+$('#hf').oninput=renderHist;
+$('#hclr').onclick=async()=>{const b=$('#hclr');if(b.dataset.c){await clr('hist');b.textContent='Clear history';delete b.dataset.c;renderHist()}else{b.dataset.c=1;b.textContent='Confirm?';setTimeout(()=>{b.textContent='Clear history';delete b.dataset.c},3000)}};
+
+/* ---------- navigation ---------- */
+let viewNow='search';
+function go(v){viewNow=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ if(v==='fav')renderFav();if(v==='hist')renderHist();if(v==='rev'){done=0;flip=false;renderRev(true)}if(v==='search'&&current)render();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------- langues cibles ---------- */
+function renderLangs(){$('#langs').innerHTML='<span>Translate to:</span>'+['ar','ary','fr','en'].map(l=>`<button class="pill ${targets.includes(l)?'on':''}" data-l="${l}">${LN[l]}</button>`).join('')+`<label class="ck"><input type="checkbox" id="scar" ${localStorage.getItem('k_ocrar')?'checked':''}> Scan Arabic</label>`;
+ $('#scar').onchange=e=>{e.target.checked?localStorage.setItem('k_ocrar',1):localStorage.removeItem('k_ocrar')};
+ document.querySelectorAll('#langs .pill').forEach(b=>b.onclick=()=>{const l=b.dataset.l;targets=targets.includes(l)?targets.filter(x=>x!==l):[...targets,l];localStorage.setItem('k_tg',JSON.stringify(targets));renderLangs();if(current)lookup(current.q)})}
+renderLangs();
+
+/* ---------- SCAN (OCR local, Tesseract.js) ---------- */
+function loadTess(){return window.Tesseract?Promise.resolve():new Promise((ok,ko)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';x.onload=ok;x.onerror=()=>ko(new Error('connexion'));document.head.appendChild(x)})}
+async function shrink(f){const img=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.35)';x.drawImage(img,0,0,c.width,c.height);return c}
+$('#cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ $('#scan').innerHTML='<div class="card"><div class="load"></div><p class="msg" id="sp">Preparing OCR…</p></div>';
+ try{await loadTess();const c=await shrink(f);const L=$('#scar')?.checked?'eng+fra+ara':'eng+fra';
+  const {data}=await Tesseract.recognize(c,L,{logger:m=>{const p=$('#sp');if(p&&m.status==='recognizing text')p.textContent='Reading text… '+Math.round(m.progress*100)+'%'}});
+  showScan(data.text.trim())}catch(err){$('#scan').innerHTML='<div class="card msg err">Scan failed ('+esc(err.message||err)+'). Try a clearer image.</div>'}};
+let sel=[],toks=[];
+function showScan(t){
+ if(!t){$('#scan').innerHTML='<div class="card msg">No text found in this image.</div>';return}
+ $('#scan').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>📷 Detected text</b><button class="sm" id="sx">Close</button></div>
+  <p class="msg">Tap a word — or tap the first and last word to select an expression.</p>
+  <div class="chips" id="chips"></div>
+  <div class="row"><button class="go sm2" id="str" disabled>Translate</button><button class="sm" id="sall">Translate full text</button></div>
+  <details style="margin-top:10px"><summary class="msg">Edit text</summary><textarea class="ocr" id="otx"></textarea></details></div>`;
+ $('#otx').value=t;$('#otx').oninput=()=>chips($('#otx').value);chips(t);
+ $('#sx').onclick=()=>{$('#scan').innerHTML=''};
+ $('#str').onclick=()=>{const p=phrase();if(p){$('#q').value=p;lookup(p,{scan:true})}};
+ $('#sall').onclick=()=>{const p=$('#otx').value.replace(/\s+/g,' ').trim().slice(0,400);$('#q').value=p;lookup(p,{scan:true})};
+}
+function clean(w){return w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu,'')}
+function chips(t){sel=[];toks=[];let h='';t.split(/\n+/).forEach(line=>{line.split(/\s+/).forEach(w=>{const c=clean(w);if(!c)return;const i=toks.push(c)-1;h+=`<button data-i="${i}" ${/[؀-ۿ]/.test(c)?'lang="ar"':''}>${esc(c)}</button>`});h+='<br>'});
+ $('#chips').innerHTML=h;$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;sel=sel.length>=2?[i]:[...sel,i];paint()}}
+function phrase(){if(!sel.length)return'';const a=Math.min(...sel),b=Math.max(...sel);return toks.slice(a,b+1).join(' ')}
+function paint(){const a=Math.min(...sel),b=Math.max(...sel);document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('sel',+x.dataset.i>=a&&+x.dataset.i<=b));
+ const p=phrase();$('#str').disabled=!p;$('#str').textContent=p?'Translate « '+(p.length>28?p.slice(0,28)+'…':p)+' »':'Translate'}
+
+/* ---------- RÉVISION (Leitner + active recall) ---------- */
+const DAY=864e5,INT=[0,1,2,4,8,16,32];
+let rq=[],flip=false,practice=false,done=0;
+async function buildQueue(){const F=await all('fav'),now=Date.now();
+ rq=practice?F.sort(()=>Math.random()-.5):F.filter(f=>(f.due||0)<=now).sort((a,b)=>(a.box||1)-(b.box||1)||(a.due||0)-(b.due||0))}
+async function updBadge(){const F=await all('fav'),n=F.filter(f=>(f.due||0)<=Date.now()).length,b=$('#nb');b.hidden=!n;b.textContent=n}
+async function renderRev(rebuild){
+ if(rebuild){practice=false;await buildQueue()}
+ const F=await all('fav'),now=Date.now();
+ const due=F.filter(f=>(f.due||0)<=now).length;
+ $('#rcount').textContent=F.length?`Today: ${due} due · ${F.length} favorites`:'No favorites yet';
+ const cnt=[1,2,3,4,5,6].map(b=>F.filter(f=>(f.box||1)===b).length),mx=Math.max(1,...cnt);
+ $('#rboxes').innerHTML=cnt.map((c,i)=>`<div><span>Box ${i+1} · ${INT[i+1]}d</span><i style="width:${c/mx*100}%"></i><span>${c}</span></div>`).join('');
+ updBadge();
+ const fl=$('#flash');
+ if(!F.length){fl.innerHTML='<div class="card empty">Star ★ the expressions you want to remember and they will show up here.</div>';return}
+ const c=rq[0];
+ if(!c){const nx=F.map(f=>f.due||0).filter(d=>d>now).sort((a,b)=>a-b)[0];
+  fl.innerHTML=`<div class="card flash"><div class="big">✓ All done!</div><div class="hint">${done?done+' card(s) reviewed. ':''}${nx?'Next: '+new Date(nx).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}):''}</div><div><button class="sm" id="rp">Review all (practice)</button></div></div>`;
+  $('#rp').onclick=async()=>{practice=true;await buildQueue();flip=false;renderRev()};return}
+ const dir=$('#rdir').value==='m'?(Math.random()<.5?'f':'r'):$('#rdir').value;c._dir=c._dir||dir;
+ const mean=[c.tr?.ar,c.ary&&'Darija: '+c.ary,...['fr','en'].filter(t=>t!==c.src).map(t=>c.tr?.[t])].filter(Boolean);
+ const front=c._dir==='f'
+  ?`<div class="big" ${c.src==='ar'?'lang="ar"':''}>${esc(c.q)}</div><div class="hint">${(c.usage||[]).map(esc).join(' · ')}</div><div class="hint">What does it mean? Think before you flip.</div>`
+  :`<div class="big" style="font-size:24px">${mean.map(m=>`<div ${/[؀-ۿ]/.test(m)?'lang="ar"':''}>${esc(m)}</div>`).join('')}</div><div class="hint">What's the ${LN[c.src]} expression? Starts with « ${esc(c.q[0])} » (${c.q.length} letters)</div>`;
+ const rx=new RegExp('('+c.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+ const back=`<div class="back"><div style="font-size:24px;font-weight:700">${esc(c.q)} <button class="sm" id="rs" aria-label="Listen">🔊</button></div>
+  ${mean.map(m=>`<div ${/[؀-ۿ]/.test(m)?'lang="ar"':''}>${esc(m)}</div>`).join('')}
+  ${c.def?`<p class="msg">${esc(c.def)}</p>`:''}${c.example?`<p class="ex">“${esc(c.example).replace(rx,'<b>$1</b>')}”</p>`:''}
+  <label class="msg" for="mys">✍️ Write your own sentence with this expression:</label><textarea class="ocr" id="mys" style="min-height:60px">${esc(c.mine||'')}</textarea></div>
+  <div class="grade"><button class="g0" data-g="0">Forgot<small>&lt;10 min</small></button><button data-g="1">Hard<small>${c.box>1?INT[Math.max(1,c.box-1)]:1}d</small></button><button data-g="2">Good<small>${INT[Math.min(6,(c.box||1)+1)]}d</small></button><button class="g3" data-g="3">Easy<small>${INT[Math.min(6,(c.box||1)+2)]}d</small></button></div>`;
+ fl.innerHTML=`<div class="card flash">${front}${flip?back:`<div><button class="go sm2" id="rf">Show answer</button></div>`}<div class="hint">${practice?'Practice · ':''}${rq.length} left</div></div>`;
+ if(!flip){$('#rf').onclick=()=>{flip=true;renderRev()};return}
+ $('#rs').onclick=()=>speak(c.q,c.src);
+ $('#mys').oninput=e=>{c.mine=e.target.value};
+ fl.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{const g=+b.dataset.g,box=c.box||1;let nb=box,due;
+  if(g===0){nb=1;due=Date.now()+6e5}else if(g===1){nb=Math.max(1,box-1);due=Date.now()+INT[nb]*DAY}else{nb=Math.min(6,box+(g===2?1:2));due=Date.now()+INT[nb]*DAY}
+  const rec=Object.assign({},c,{box:nb,due,mine:c.mine||'',seen:(c.seen||0)+1});delete rec._dir;await put('fav',rec);
+  rq.shift();if(g===0&&!practice)rq.push(Object.assign(rec,{_dir:undefined}));done++;flip=false;renderRev()});
+}
+$('#rdir').onchange=()=>{rq.forEach(c=>delete c._dir);flip=false;renderRev()};
+
+/* ---------- PARAGRAPHE (gratuit, sans IA) ---------- */
+const TPL={en:{
+ 'Business English':'During the client meeting, our manager used the expression “{w}” several times.',
+ 'IT / Tech':'While explaining the new application, the IT lead kept mentioning “{w}”.',
+ 'AI':'In our AI project review, everyone was talking about “{w}”.',
+ 'Networking':'When the network went down, the engineer’s first words were about “{w}”.',
+ 'Cybersecurity':'The security audit report highlighted “{w}” as a key point.',
+ 'Cloud / DevOps':'Before the deployment, the DevOps team reminded us about “{w}”.',
+ 'IT Management / ITIL':'In the incident review, the service manager insisted on “{w}”.',
+ _:'Today I learned “{w}” and used it in a real conversation at work.'},
+ fr:{'Business French':'Pendant la réunion avec le client, le directeur a utilisé « {w} » plusieurs fois.',
+ 'IT / Tech':'En présentant la nouvelle application, le responsable IT a parlé de « {w} ».',
+ 'AI':'Lors de la revue du projet IA, tout le monde parlait de « {w} ».',
+ 'Networking':'Quand le réseau est tombé, l’ingénieur a tout de suite évoqué « {w} ».',
+ 'Cybersecurity':'Le rapport d’audit de sécurité a souligné « {w} ».',
+ 'Cloud / DevOps':'Avant le déploiement, l’équipe DevOps nous a rappelé « {w} ».',
+ 'IT Management / ITIL':'Pendant la revue d’incident, le responsable du service a insisté sur « {w} ».',
+ _:'Aujourd’hui, j’ai appris « {w} » et je l’ai utilisé au travail.'}};
+const CON={en:['To begin with,','Then,','Meanwhile,','After that,','On top of that,','Later,','In the end,','Finally,'],fr:['Pour commencer,','Ensuite,','Pendant ce temps,','Après cela,','De plus,','Plus tard,','Au final,','Enfin,']};
+let lastPara=null,cloze=false;
+async function genPara(){
+ const src=$('#psrc').value,lang=$('#plang').value,now=Date.now();
+ let L=src==='hist'?(await all('hist')).sort((a,b)=>b.t-a.t):(await all('fav'));
+ if(src==='due')L=L.filter(f=>(f.due||0)<=now);
+ if(src==='fav')L=L.sort(()=>Math.random()-.5);
+ L=L.filter(x=>x.src===lang&&x.q.split(' ').length<=6).slice(0,7);
+ if(L.length<2){$('#para').innerHTML=`<p class="msg">You need at least 2 ${LN[lang]} expressions in this source.</p>`;return}
+ const T=TPL[lang],C=CON[lang];
+ const parts=L.map((x,i)=>{const ex=x.ex||x.example||'';const rx=new RegExp(x.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+  let sen=(ex&&rx.test(ex)&&ex.length<220)?ex.trim():(T[(x.usage||[]).find(u=>T[u])]||T._).replace('{w}',x.q);
+  if(!/[.!?»”]$/.test(sen))sen+='.';
+  const con=i===0?(L.length>2?C[0]:''):(i===L.length-1?C[C.length-1]:C[Math.min(i,C.length-2)]);
+  const keep=/^(I\b|I'|[A-Z]{2})/.test(sen);if(con){if(!keep)sen=sen[0].toLowerCase()+sen.slice(1);sen=con+' '+sen}
+  return {x,sen,rx}});
+ lastPara={lang,parts};drawPara()}
+function drawPara(){if(!lastPara)return;const {parts}=lastPara;
+ const html=parts.map(({x,sen,rx})=>{let done=false;return esc(sen).replace(new RegExp(rx.source.replace(/&/g,'&amp;'),'i'),m=>{done=true;return `<mark class="${cloze?'hid':''}" title="${esc(x.q)}">${m}</mark>`})}).join(' ');
+ $('#para').innerHTML=`<p class="para">${html}</p><div class="gl">${parts.map(({x})=>`<div><b style="color:var(--ink)">${esc(x.q)}</b> — <span ${x.ar||x.tr?.ar?'lang="ar"':''}>${esc(x.ar||x.tr?.ar||x.mean||x.meaning||'')}</span></div>`).join('')}</div>`;
+ $('#para').querySelectorAll('mark').forEach(m=>m.onclick=()=>m.classList.toggle('hid'))}
+$('#pgo').onclick=genPara;
+$('#pcloze').onclick=()=>{cloze=!cloze;$('#pcloze').textContent=cloze?'Show words':'Fill-in-the-blanks';drawPara()};
+$('#psay').onclick=()=>{if(lastPara)speak(lastPara.parts.map(p=>p.sen).join(' '),lastPara.lang)};
+$('#pprompt').onclick=async()=>{if(!lastPara)return toast('Generate a paragraph first');const w=lastPara.parts.map(p=>p.x.q).join(', ');
+ const t=lastPara.lang==='fr'?`Écris une courte histoire professionnelle (contexte IT / IA / réseau, niveau B2) qui utilise naturellement ces expressions, en les mettant en gras : ${w}`:`Write a short professional story (IT / AI / networking context, B2 level) that naturally uses these expressions, in bold: ${w}`;
+ try{await navigator.clipboard.writeText(t);toast('Prompt copied')}catch(_){toast('Copy failed')}};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+updBadge();
+$('#qf').onsubmit=e=>{e.preventDefault();$('#q').blur();lookup($('#q').value)};
+const grow=()=>{const t=$('#q');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,240)+'px'};$('#q').addEventListener('input',grow);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();lookup($('#q').value)}});
+}
+</script>
+</body>
+</html>
