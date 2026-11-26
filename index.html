@@ -137,7 +137,7 @@ textarea.ocr{width:100%;min-height:90px;border:1px solid var(--line);background:
 </style>
 </head>
 <body>
-<header><h1><span>Kalima</span></h1><p>Type any word, sentence or expression — the language is detected automatically.</p></header>
+<header><h1><span>Kalima</span></h1><p>Type any word, sentence or expression — the language is detected automatically. <span style="opacity:.6">v2.4</span></p></header>
 
 <main>
 <section id="v-search" class="view on">
@@ -248,6 +248,14 @@ async function freeDict(w){return getJSON('https://api.dictionaryapi.dev/api/v2/
 // Wiktionary (EN + FR): définitions, exemples, registres (informal, business…)
 async function wikt(w){return getJSON('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(w.replace(/ /g,'_')))}
 
+/* ---------- correction orthographe (Datamuse, gratuit) ---------- */
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+async function suggest(w){const E=encodeURIComponent(w);
+ const L=await Promise.all([getJSON('https://api.datamuse.com/words?max=8&sp='+E,5000).catch(()=>[]),getJSON('https://api.datamuse.com/sug?max=8&s='+E,5000).catch(()=>[])]);
+ const c=[...new Set(L.flat().map(x=>String(x.word||'').toLowerCase()))].filter(x=>x&&x!==w);
+ c.sort((a,b)=>lev(w,a)-lev(w,b)||a.length-b.length);const best=c[0];
+ return best&&lev(w,best)<=Math.max(1,Math.floor(w.length/4))?best:''}
 /* ---------- registre / usage ---------- */
 const RULES=[
  ['AI',/\b(artificial intelligence|machine learning|deep learning|neural|llm|model|prompt|inference|training|dataset|agent|agentic|chatbot|embedding|fine-?tun|hallucinat|intelligence artificielle|apprentissage|réseau de neurones|modèle|entraînement)/i],
@@ -315,8 +323,7 @@ async function lookup(raw,opt={}){
  const old=(await all('fav')).find(f=>f.key===keyOf(q));
  if(old){r.ary=old.ary||'';r.usage=old.usage||r.usage;r.note=old.note||''}
  if(!opt.fixed&&r.src==='en'&&!r.defs.length&&words<=2&&/^[a-z' -]+$/i.test(q)){
-  try{const sg=await getJSON('https://api.datamuse.com/sug?max=1&s='+encodeURIComponent(lq),5000);const w=sg?.[0]?.word;
-   if(w&&w.toLowerCase()!==lq)return lookup(w,{...opt,fixed:q})}catch(_){}}
+  const w=await suggest(lq);if(w)return lookup(w,{...opt,fixed:q})}
  current=r;await render();if(r.scan)$('#out').scrollIntoView({behavior:'smooth',block:'start'});
  if(!r.scan)put('hist',histRecord(r));
 }
@@ -346,9 +353,9 @@ async function render(){
   ${defs?`<h3>Definitions (${LN[r.src]})</h3>${defs}`:''}
   ${ex?`<h3>Examples</h3><ol>${ex}</ol>`:''}
   ${r.syn.length?`<h3>Synonyms</h3><div class="syn">${r.syn.map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
-  <h3>Where to use it</h3>
+  <h3>Where to use it <span style="font-weight:400">— auto-detected; fix it if wrong (used to filter favorites & build paragraphs)</span></h3>
   <div class="tags" id="utags">${r.usage.map(u=>`<span class="tag ${PRO.has(u)?'biz':''}">${esc(u)}</span>`).join('')}</div>
-  <div class="row" style="margin-top:10px"><select id="uadd"><option value="">+ Change / add usage…</option>${USAGES.map(u=>`<option>${esc(u)}</option>`).join('')}</select><button class="sm" id="ureset">Reset</button></div>
+  <div class="row" style="margin-top:10px"><select id="uadd"><option value="">✎ Change the context…</option>${USAGES.map(u=>`<option>${esc(u)}</option>`).join('')}</select><button class="sm" id="ureset">Reset</button></div>
   ${!Object.values(r.tr).some(Boolean)?`<p class="msg err">Couldn't reach the dictionaries (connection?). Try again.</p>`:(!defs&&!ex?`<p class="msg">No dictionary definition for this expression — translation only.</p>`:'')}
  </article>`;
  $('#fav').onclick=toggleFav;
